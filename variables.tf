@@ -80,7 +80,7 @@ variable "allow_nested_items_to_be_public" {
 ##################
 
 variable "public_network_access_enabled" {
-  description = "Whether the public network access is enabled? Defaults to true. If var.private_endpoints is set, this variable is automatically set to false."
+  description = "Whether public network access is enabled on the Storage Account. Defaults to false."
   type        = bool
   default     = false
 }
@@ -92,7 +92,7 @@ variable "network_default_action" {
 }
 
 variable "ip_rules" {
-  description = "List of IP rules for accessing the Storage Account"
+  description = "Public IPv4 addresses and CIDR ranges allowed through the Storage Account firewall when public network access is enabled."
   type        = list(string)
   default     = []
 }
