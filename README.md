@@ -2,6 +2,14 @@
 
 Deploys and configures an Azure Storage Account.
 
+## Shared IP allowlist
+
+Define `allowed_ip_addresses` as a `list(string)` in your root module and pass it as `ip_rules = var.allowed_ip_addresses` to each Storage Account module call. You can pass the same input to Key Vault module calls. For access through IP rules, set `public_network_access_enabled = true` and `network_default_action = "Deny"`.
+
+The [standard example](examples/standard/standard.tf) requires a nonempty allowlist. Supply it through the ignored `examples/standard/terraform.tfvars` file or set `TF_VAR_allowed_ip_addresses` to a JSON array of strings. Include the public egress IP of the client that creates the example's containers if it reaches Storage through the public endpoint.
+
+Azure Storage accepts public IPv4 addresses and supported CIDR ranges. For a `/31` range, supply the two addresses individually. For clients in the same Azure region as the account, use virtual network rules. The module allows trusted Azure services, logging, and metrics to bypass the firewall. [Azure Storage firewall limitations](https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security-limitations)
+
  <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
@@ -37,10 +45,10 @@ Deploys and configures an Azure Storage Account.
 | <a name="input_customer_managed_key"></a> [customer\_managed\_key](#input\_customer\_managed\_key) | The Azure Key Vault resource ID and key name used to manage a Customer Managed Key for a Storage Account. | <pre>object({<br>    key_vault_id = string<br>    key_name     = string<br>  })</pre> | `null` | no |
 | <a name="input_enable_advanced_threat_protection"></a> [enable\_advanced\_threat\_protection](#input\_enable\_advanced\_threat\_protection) | Manages the Storage Account's Advanced Threat Protection setting | `bool` | `false` | no |
 | <a name="input_hns_enabled"></a> [hns\_enabled](#input\_hns\_enabled) | Enable hierarchical namespace (creates Data Lake storage account) | `bool` | `false` | no |
-| <a name="input_ip_rules"></a> [ip\_rules](#input\_ip\_rules) | List of IP rules for accessing the Storage Account | `list(string)` | `[]` | no |
+| <a name="input_ip_rules"></a> [ip\_rules](#input\_ip\_rules) | Public IPv4 addresses and CIDR ranges allowed through the Storage Account firewall when public network access is enabled. | `list(string)` | `[]` | no |
 | <a name="input_network_default_action"></a> [network\_default\_action](#input\_network\_default\_action) | Default network action to take | `string` | `"Deny"` | no |
 | <a name="input_private_endpoints"></a> [private\_endpoints](#input\_private\_endpoints) | The name of an existing subnet to deploy and allocate private IP addresses from a virtual network. It is used to create a private endpoint between the keyvault the module creates and the specified subnet. | <pre>list(object({<br>    sub_resource_name   = string<br>    subnet_id           = optional(string)<br>    private_dns_zone_id = string<br>  }))</pre> | `[]` | no |
-| <a name="input_public_network_access_enabled"></a> [public\_network\_access\_enabled](#input\_public\_network\_access\_enabled) | Whether the public network access is enabled? Defaults to true. If var.private\_endpoints is set, this variable is automatically set to false. | `bool` | `false` | no |
+| <a name="input_public_network_access_enabled"></a> [public\_network\_access\_enabled](#input\_public\_network\_access\_enabled) | Whether public network access is enabled on the Storage Account. Defaults to false. | `bool` | `false` | no |
 | <a name="input_static_website"></a> [static\_website](#input\_static\_website) | Serve static content (HTML, CSS, JavaScript, and image files) directly from a storage container. | <pre>object({<br>    index_document     = string<br>    error_404_document = string<br>  })</pre> | <pre>{<br>  "error_404_document": "",<br>  "index_document": ""<br>}</pre> | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | List of tags to assign to Azure resources | `map(string)` | `{}` | no |
 | <a name="input_virtual_network_subnet_ids"></a> [virtual\_network\_subnet\_ids](#input\_virtual\_network\_subnet\_ids) | List of subnets to permit access to the Storage Account | `list(string)` | `[]` | no |
